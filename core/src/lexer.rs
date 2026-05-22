@@ -173,7 +173,6 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    /// Handle `[...]` escape codes for special characters.
     fn read_escape_sequence(&mut self) -> Option<Token> {
         let mut content = String::new();
         while let Some(ch) = self.advance() {
@@ -192,6 +191,9 @@ impl<'a> Lexer<'a> {
             "#" => Some(Token::CharLit('#')), // [#]
             "[" => Some(Token::CharLit('[')), // [[]
             "]" => Some(Token::CharLit(']')), // []]
+            _ if content.chars().count() == 1 => {
+                Some(Token::CharLit(content.chars().next().unwrap()))
+            }
             _ => Some(Token::Illegal(format!("[{}]", content))),
         }
     }
