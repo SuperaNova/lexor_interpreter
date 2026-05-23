@@ -39,6 +39,7 @@ pub fn get_precedence(token: &Token) -> u8 {
     }
 }
 
+#[derive(Clone)]
 pub struct Parser<'a> {
     lexer: Lexer<'a>,
     current_token: Option<Token>,
@@ -498,9 +499,15 @@ impl<'a> Parser<'a> {
         self.next_token(); // consume IF
 
         let mut alternative = None;
-        self.skip_newlines();
 
-        if let Some(Token::Else) = self.current_token {
+        // Speculatively look ahead to see if an ELSE follows,
+        // without consuming the newlines if there is no ELSE.
+        let mut lookahead = self.clone();
+        lookahead.skip_newlines();
+
+        if let Some(Token::Else) = lookahead.current_token {
+            // Commit to the lookahead
+            *self = lookahead;
             self.next_token(); // consume ELSE
 
             if let Some(Token::If) = self.current_token {

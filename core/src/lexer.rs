@@ -19,6 +19,7 @@ use crate::tokens::Token;
 use std::iter::Peekable;
 use std::str::Chars;
 
+#[derive(Clone)]
 pub struct Lexer<'a> {
     // the input is our iterator over the characters of the source code.
     // Peekable so we can look ahead at the next character without losing information.
