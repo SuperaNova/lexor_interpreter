@@ -28,6 +28,37 @@ A simple wrapper that provides terminal input/output for the interpreter.
 ### 3. `wasm/` (Web/JS Support)
 Provides bindings to run the interpreter in a browser or Node.js environment via WebAssembly.
 
+**Installation (GitHub Packages):**
+The WebAssembly package is published to GitHub Packages. To install it in a Node project, first add an `.npmrc` file containing:
+```text
+@superanova:registry=https://npm.pkg.github.com/
+```
+Then authenticate using a GitHub Personal Access Token (with `read:packages` scope) and install:
+```bash
+npm login --registry=https://npm.pkg.github.com/
+npm install @superanova/lexor_wasm
+```
+
+**Using in a Web Worker (e.g. Vite / SolidJS):**
+Running the interpreter in a Web Worker is highly recommended to prevent blocking the main UI thread.
+```typescript
+import init, { run_lexor } from '@superanova/lexor_wasm';
+
+let isWasmReady = false;
+
+self.onmessage = async (e) => {
+  const { sourceCode, inputs } = e.data;
+  
+  if (!isWasmReady) {
+    await init(); // MUST await initialization before running!
+    isWasmReady = true;
+  }
+  
+  const result = run_lexor(sourceCode, inputs || []);
+  self.postMessage({ output: result.output, error: result.error });
+};
+```
+
 ## Main Features
 - **Pratt Parsing:** Handles math order of operations (precedence) correctly.
 - **Control Flow:** Supports basic `IF`, `ELSE`, `FOR`, and `REPEAT WHEN` blocks.
