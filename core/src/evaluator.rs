@@ -941,10 +941,10 @@ START SCRIPT
     SCAN: c
 END SCRIPT
 ";
-        matches!(
+        assert!(matches!(
             eval_with_inputs(input, &["hello"]).unwrap(),
             Object::Error(_)
-        );
+        ));
     }
 
     // --- Int/Float Auto-Promotion (added in latest commit) ---
